@@ -1,13 +1,16 @@
-package model;
+package DataModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class ComplexTask extends Task{
+public non-sealed class ComplexTask extends Task{
+    private static final long serialVersionUID = 1L;
+
     private List<Task> subtasks;
 
-    public ComplexTask(int idTask, List<Task> subtasks) {
+    public ComplexTask(int idTask) {
         super(idTask);
-        this.subtasks = subtasks;
+        this.subtasks = new ArrayList<>();
     }
 
     public void addTask(Task task){

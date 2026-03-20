@@ -1,7 +1,7 @@
-package repository;
+package DataAccess;
 
-import model.Employee;
-import model.Task;
+import DataModel.Employee;
+import DataModel.Task;
 
 import java.io.*;
 import java.util.HashMap;

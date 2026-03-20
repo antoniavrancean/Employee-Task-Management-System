@@ -1,8 +1,10 @@
-package model;
+package DataModel;
 
 import java.io.Serializable;
 
-public abstract class Task implements Serializable {
+public abstract sealed class Task implements Serializable permits ComplexTask, SimpleTask {
+    private static final long serialVersionUID = 1L;
+
     private int idTask;
     private String statusTask;
 

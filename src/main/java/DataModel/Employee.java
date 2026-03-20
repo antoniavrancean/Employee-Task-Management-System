@@ -1,9 +1,11 @@
-package model;
+package DataModel;
 
 import java.io.Serializable;
 import java.util.Objects;
 
 public class Employee implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private int idEmployee;
     private String name;
 
@@ -28,11 +30,11 @@ public class Employee implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Employee employee)) return false;
-        return idEmployee == employee.idEmployee && Objects.equals(name, employee.name);
+        return idEmployee == employee.idEmployee;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idEmployee, name);
+        return Objects.hash(idEmployee);
     }
 }
