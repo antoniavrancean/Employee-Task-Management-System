@@ -1,6 +1,6 @@
-package DataModel;
+package dataModel;
 
-public non-sealed class SimpleTask extends Task {
+public final class SimpleTask extends Task {
     private static final long serialVersionUID = 1L;
 
     private int startHour;

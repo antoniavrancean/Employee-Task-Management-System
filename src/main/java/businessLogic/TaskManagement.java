@@ -1,8 +1,8 @@
-package BusinessLogic;
+package businessLogic;
 
-import DataModel.Employee;
-import DataModel.Task;
-import DataAccess.TaskRepository;
+import dataModel.Employee;
+import dataModel.Task;
+import dataAccess.TaskRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;

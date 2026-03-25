@@ -1,9 +1,9 @@
-package DataModel;
+package dataModel;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public non-sealed class ComplexTask extends Task{
+public final class ComplexTask extends Task{
     private static final long serialVersionUID = 1L;
 
     private List<Task> subtasks;

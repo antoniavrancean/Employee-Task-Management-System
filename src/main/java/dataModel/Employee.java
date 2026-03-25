@@ -1,4 +1,4 @@
-package DataModel;
+package dataModel;
 
 import java.io.Serializable;
 import java.util.Objects;

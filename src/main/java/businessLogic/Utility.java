@@ -1,7 +1,7 @@
-package BusinessLogic;
+package businessLogic;
 
-import DataModel.Employee;
-import DataModel.Task;
+import dataModel.Employee;
+import dataModel.Task;
 
 import java.util.*;
 
