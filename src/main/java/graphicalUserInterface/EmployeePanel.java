@@ -1,8 +1,7 @@
 package graphicalUserInterface;
 
 import businessLogic.TaskManagement;
-import dataModel.Employee;
-import dataModel.Task;
+import dataModel.*;
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -19,6 +18,8 @@ public class EmployeePanel extends JPanel {
     private JTextField empIdDurationField;
     private JLabel durationResultLabel;
     private DefaultTableModel tableModel;
+    private JTextField complexTaskIdDeleteField;
+    private JTextField subtaskIdDeleteField;
 
     public EmployeePanel(TaskManagement taskManagement) {
         this.taskManagement = taskManagement;
@@ -54,7 +55,7 @@ public class EmployeePanel extends JPanel {
     private JScrollPane buildTablePanel() {
         String[] columns = {
                 "Employee ID", "Employee Name",
-                "Task ID", "Task Type", "Status", "Duration (h)"
+                "Task ID", "Task Type", "Status", "Duration (h)", "Subtasks"
         };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
@@ -66,10 +67,75 @@ public class EmployeePanel extends JPanel {
         table.setRowHeight(22);
         return new JScrollPane(table);
     }
+
+    public void refreshTable() {
+        tableModel.setRowCount(0);
+        Map<Employee, List<Task>> map = taskManagement.getMap();
+
+        for (Employee e : map.keySet()) {
+            List<Task> tasks = map.get(e);
+            if (tasks.isEmpty()) {
+                tableModel.addRow(new Object[]{
+                        e.getIdEmployee(), e.getName(),
+                        "-", "-", "-", "-", "-"
+                });
+            } else {
+                for (Task t : tasks) {
+                    tableModel.addRow(new Object[]{
+                            e.getIdEmployee(), e.getName(),
+                            t.getIdTask(),
+                            t.getClass().getSimpleName(),
+                            t.getStatusTask(),
+                            t.estimateDuration(),
+                            buildSubtasksText(t) // coloana noua
+                    });
+                }
+            }
+        }
+    }
+
+    private String buildSubtasksText(Task task) {
+        if (task instanceof SimpleTask) {
+            return "-"; // SimpleTask nu are subtaskuri
+        }
+
+        if (task instanceof ComplexTask ct) {
+            if (ct.getSubtasks().isEmpty()) {
+                return "no subtasks";
+            }
+            StringBuilder sb = new StringBuilder();
+            buildSubtasksTextRecursive(ct, sb, 0);
+            return sb.toString();
+        }
+
+        return "-";
+    }
+
+    private void buildSubtasksTextRecursive(ComplexTask ct, StringBuilder sb, int level) {
+        for (Task subtask : ct.getSubtasks()) {
+            // indentare pentru nivel de adancime
+            for (int i = 0; i < level; i++) {
+                sb.append("  ");
+            }
+            sb.append(subtask.getClass().getSimpleName())
+                    .append("#").append(subtask.getIdTask())
+                    .append(" [").append(subtask.getStatusTask()).append("]")
+                    .append(" ").append(subtask.estimateDuration()).append("h");
+
+            // daca subtaskul e si el ComplexTask, mergem recursiv
+            if (subtask instanceof ComplexTask subCt) {
+                sb.append("\n");
+                buildSubtasksTextRecursive(subCt, sb, level + 1);
+            } else {
+                sb.append("\n");
+            }
+        }
+    }
+
     private JPanel buildActionsPanel() {
         JPanel panel = new JPanel(new GridLayout(2, 1, 5, 5));
 
-        // Modify status
+        //modificam statusul
         JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         statusPanel.setBorder(BorderFactory.createTitledBorder(
                 "Modify Task Status (toggle Completed / Uncompleted)"));
@@ -84,7 +150,7 @@ public class EmployeePanel extends JPanel {
         statusPanel.add(modifyBtn);
         panel.add(statusPanel);
 
-        // Calculate duration
+        //calc durata
         JPanel durationPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         durationPanel.setBorder(BorderFactory.createTitledBorder(
                 "Calculate Work Duration (only Completed tasks)"));
@@ -99,6 +165,20 @@ public class EmployeePanel extends JPanel {
         durationPanel.add(durationResultLabel);
         panel.add(durationPanel);
 
+        //stergem un task
+        JPanel deletePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        deletePanel.setBorder(BorderFactory.createTitledBorder(
+                "Delete Task from ComplexTask"));
+        deletePanel.add(new JLabel("Complex Task ID:"));
+        complexTaskIdDeleteField = new JTextField(5);
+        deletePanel.add(complexTaskIdDeleteField);
+        deletePanel.add(new JLabel("Subtask ID to delete:"));
+        subtaskIdDeleteField = new JTextField(5);
+        deletePanel.add(subtaskIdDeleteField);
+        JButton deleteBtn = new JButton("Delete Subtask");
+        deleteBtn.addActionListener(e -> deleteSubtask());
+        deletePanel.add(deleteBtn);
+        panel.add(deletePanel);
         return panel;
     }
 
@@ -116,6 +196,24 @@ public class EmployeePanel extends JPanel {
             refreshTable();
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Invalid ID!");
+        }
+    }
+
+    private void deleteSubtask() {
+        try {
+            int complexTaskId = Integer.parseInt(complexTaskIdDeleteField.getText().trim());
+            int subtaskId = Integer.parseInt(subtaskIdDeleteField.getText().trim());
+
+            taskManagement.deleteTaskFromComplexTask(complexTaskId, subtaskId);
+
+            complexTaskIdDeleteField.setText("");
+            subtaskIdDeleteField.setText("");
+            refreshTable();
+            JOptionPane.showMessageDialog(this,
+                    "Subtask#" + subtaskId + " sters din ComplexTask#" + complexTaskId + "!");
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Valori invalide!");
         }
     }
 
@@ -140,27 +238,4 @@ public class EmployeePanel extends JPanel {
         }
     }
 
-    public void refreshTable() {
-        tableModel.setRowCount(0);
-        Map<Employee, List<Task>> map = taskManagement.getMap();
-        for (Employee e : map.keySet()) {
-            List<Task> tasks = map.get(e);
-            if (tasks.isEmpty()) {
-                tableModel.addRow(new Object[]{
-                        e.getIdEmployee(), e.getName(),
-                        "-", "-", "-", "-"
-                });
-            } else {
-                for (Task t : tasks) {
-                    tableModel.addRow(new Object[]{
-                            e.getIdEmployee(), e.getName(),
-                            t.getIdTask(),
-                            t.getClass().getSimpleName(),
-                            t.getStatusTask(),
-                            t.estimateDuration()
-                    });
-                }
-            }
-        }
-    }
 }
