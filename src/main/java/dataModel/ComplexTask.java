@@ -10,7 +10,7 @@ public final class ComplexTask extends Task{
 
     public ComplexTask(int idTask) {
         super(idTask);
-        this.subtasks = new ArrayList<>();
+        this.subtasks = new ArrayList<>();//lista goala de subtask-uri
     }
 
     public void addTask(Task task){
@@ -23,6 +23,7 @@ public final class ComplexTask extends Task{
 
     public List<Task> getSubtasks(){return subtasks;}
 
+    //apelam recursiv estimateDuration pt fiecare subtask, indiferent daca e simple sau complex
     @Override
     public int estimateDuration() {
         int total = 0;
@@ -30,6 +31,21 @@ public final class ComplexTask extends Task{
             total += t.estimateDuration();
         }
         return total;
+    }
+
+    public void updateStatus(){
+        if(subtasks.isEmpty()){
+            return; //daca nu are subtask-uri, nu facem nimic
+        }
+
+        for(Task t: subtasks){
+            //daca e cel putin un task necompletat, ne oprim
+            if(!t.getStatusTask().equals("Completed")){
+                setStatusTask("Uncompleted");
+                return;
+            }
+        }
+        setStatusTask("Completed");
     }
 
     @Override

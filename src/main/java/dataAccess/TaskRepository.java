@@ -12,8 +12,12 @@ public class TaskRepository {
     private static final String FILE_PATH = "tasks_data.ser";
 
     public void save(Map<Employee, List<Task>> data){
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(FILE_PATH))){
-            oos.writeObject(data);
+        try{
+            FileOutputStream fileOutputStream = new FileOutputStream(FILE_PATH);
+            ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+            objectOutputStream.writeObject(data);
+            objectOutputStream.flush();
+            objectOutputStream.close();
         } catch (IOException e){
             e.printStackTrace();
         }
@@ -24,8 +28,12 @@ public class TaskRepository {
         if(!file.exists()){
             return new HashMap<>();
         }
-        try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream(FILE_PATH))){
-            return (Map<Employee, List<Task>>) ois.readObject();
+        try{
+            FileInputStream fileInputStream = new FileInputStream(FILE_PATH);
+            ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
+            Map<Employee, List<Task>> data = (Map<Employee, List<Task>>) objectInputStream.readObject();
+            objectInputStream.close();
+            return data;
         } catch (IOException | ClassNotFoundException e){
             e.printStackTrace();
             return new HashMap<>();

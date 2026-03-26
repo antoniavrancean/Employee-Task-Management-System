@@ -18,6 +18,7 @@ public abstract sealed class Task implements Serializable permits ComplexTask, S
     public String getStatusTask() {return statusTask;}
     public void setStatusTask(String statusTask) {this.statusTask = statusTask;}
 
+    //metoda abstracta, implementata de clasele derivate (Simple si Complex Task)
     public abstract int estimateDuration();
 
     @Override

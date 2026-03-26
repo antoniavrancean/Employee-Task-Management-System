@@ -8,6 +8,7 @@ public final class SimpleTask extends Task {
 
     public SimpleTask(int idTask, int startHour, int endHour) {
         super(idTask);
+        //daca orele sunt invalide, eroare imediat
         if (startHour < 0 || startHour > 23 || endHour < 0 || endHour > 23) {
             throw new IllegalArgumentException("Hours must be between 0 and 23!");
         }
