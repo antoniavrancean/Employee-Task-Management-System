@@ -87,7 +87,7 @@ public class EmployeePanel extends JPanel {
                             t.getClass().getSimpleName(),
                             t.getStatusTask(),
                             t.estimateDuration(),
-                            buildSubtasksText(t) // coloana noua
+                            buildSubtasksText(t)
                     });
                 }
             }
